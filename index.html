@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reparatur">
+<title>Reparatur-Schule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05080d;--card:#0f1620;--card2:#0b1118;--line:#1b2532;--txt:#dfe6ef;--mut:#7f8b9c;
+ --grn:#1fcf8f;--red:#f0605d;--gold:#f5c542;--blue:#4c9aff;--lila:#b388ff;--orange:#ff9f43;--acc:var(--grn);
+ --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html[data-thema=hell]{--bg:#f3f5f8;--card:#ffffff;--card2:#eef1f5;--line:#d7dde5;--txt:#111a26;--mut:#5d6878;
+ --grn:#0fa872;--red:#d9443f;--gold:#b8890a;--blue:#2f7be0;--lila:#8a5ce6;--orange:#e7801c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+html,body{transition:background-color .3s,color .3s}
+body{font-family:var(--sans);background:var(--bg);color:var(--txt);padding:16px 14px 48px;font-size:15.5px;line-height:1.5;
+ background-image:radial-gradient(900px 400px at 100% -10%,color-mix(in srgb,var(--grn) 8%,transparent),transparent 70%);min-height:100vh}
+button{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;position:relative}
+.thema{position:absolute;right:0;top:0;height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-family:var(--mono);font-weight:700;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;z-index:3;transition:.2s}
+.thema:hover{border-color:var(--grn)}
+.zeile1{min-height:38px;display:flex;align-items:center;margin-bottom:14px;padding-right:118px}
+.meta{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.zurueck{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-weight:700;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);background:var(--card);border:1px solid var(--line);padding:9px 12px;border-radius:10px;cursor:pointer;transition:.2s}
+.zurueck:hover{color:var(--acc);border-color:var(--acc)}
+h1{font-family:var(--mono);font-weight:800;font-size:1.5rem;letter-spacing:.03em;text-transform:uppercase;color:var(--acc);text-shadow:0 0 24px color-mix(in srgb,var(--acc) 35%,transparent);line-height:1.15;overflow-wrap:anywhere}
+html[data-thema=hell] h1{text-shadow:none}
+.sub{color:var(--mut);margin:8px 0 18px;max-width:60ch}
+/* Bento */
+.bento{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.bento{grid-template-columns:repeat(2,1fr)}}
+.k{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:.2s}
+.k::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--acc)}
+.k::after{content:"";position:absolute;width:150px;height:150px;right:-50px;top:-50px;border-radius:50%;background:var(--acc);opacity:.09;filter:blur(14px)}
+.k:hover{border-color:var(--acc);box-shadow:0 0 22px color-mix(in srgb,var(--acc) 18%,transparent)}
+html[data-thema=hell] .k,html[data-thema=hell] .card{box-shadow:0 1px 3px #0000000d}
+.sym{font-size:2.3rem;line-height:1}
+.kn{font-family:var(--mono);font-weight:800;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.kd{color:var(--mut);font-size:.9rem;flex:1}
+.fort{display:flex;align-items:center;gap:10px;margin-top:6px}
+.bal{flex:1;height:6px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.bal i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.kz{font-family:var(--mono);font-weight:700;font-size:.78rem;color:var(--txt);font-variant-numeric:tabular-nums}
+/* Lektionskarten */
+.liste{display:grid;gap:10px}
+.lk{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 46px 14px 16px;cursor:pointer;transition:.2s}
+.lk:hover{border-color:var(--acc)}
+.lk .nr{font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.lk b{display:block;font-size:1.02rem;margin:2px 0}
+.lk span.d{color:var(--mut);font-size:.88rem}
+.lk .ok{position:absolute;right:14px;top:14px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:.8rem;color:transparent}
+.lk.ges .ok{background:color-mix(in srgb,var(--grn) 18%,var(--card));border-color:var(--grn);color:var(--grn)}
+/* Video */
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;margin:14px 0;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--acc);z-index:1}
+canvas{display:block;width:100%;aspect-ratio:320/210;background:var(--card2)}
+.schritt{padding:14px 16px 4px;min-height:118px}
+.schritt .nr{font-family:var(--mono);font-size:.68rem;font-weight:700;letter-spacing:.12em;color:var(--acc)}
+.schritt b{display:block;margin:2px 0 4px;font-size:1.02rem}
+.schritt p{color:var(--mut);font-size:.93rem}
+.strg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 12px}
+.strg input[type=range]{flex:1;min-width:120px;accent-color:var(--acc);height:28px}
+.b{background:var(--card2);border:1px solid var(--line);border-radius:10px;min-width:40px;height:38px;padding:0 10px;font-family:var(--mono);font-weight:700;font-size:.78rem;cursor:pointer;transition:.15s}
+.b:hover{border-color:var(--acc)}
+.b.an{color:var(--acc);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.b.gross{min-width:48px;font-size:1rem}
+.gruppe{display:flex;gap:6px;flex-wrap:wrap}
+.trenner{flex-basis:100%;height:0}
+.infos{display:grid;gap:10px}
+@media(min-width:700px){.infos{grid-template-columns:1fr 1fr}}
+.info{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:14px;padding:12px 14px}
+.info .t{font-family:var(--mono);font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.info p{font-size:.93rem}
+.nav2{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);padding:12px 14px;border-radius:12px;font-family:var(--mono);font-weight:700;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.btn:hover{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.btn.grau{background:var(--card);color:var(--txt);border-color:var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+/* Quiz */
+.qk{padding:16px}
+.qk .frage{font-size:1.08rem;font-weight:600;margin:10px 0 12px}
+.ant{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.ant:hover:not(:disabled){border-color:var(--acc)}
+.ant:disabled{cursor:default}
+.ant.ri{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 14%,var(--card));color:var(--grn);font-weight:600}
+.ant.fa{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}
+.erkl{border-radius:12px;padding:12px 14px;margin:6px 0 12px;background:var(--card2);border:1px solid var(--line);font-size:.93rem}
+.erkl b{font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase}
+.punkte{font-family:var(--mono);font-weight:800;font-size:2.6rem;color:var(--acc);font-variant-numeric:tabular-nums}
+/* Seitenleiste (PC) */
+#seite{display:none}
+@media(min-width:1000px){
+ body{padding-left:314px}
+ #seite{display:flex;flex-direction:column;gap:10px;position:fixed;left:0;top:0;bottom:0;width:290px;padding:18px 14px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto}
+}
+#seite .marke{font-family:var(--mono);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--grn);cursor:pointer;background:none;border:0;text-align:left;font-size:.95rem}
+#seite input{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font-size:.92rem;font-family:var(--sans);width:100%}
+#seite input:focus{outline:none;border-color:var(--grn)}
+#seite .bh{font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:8px 0 2px;background:none;border:0;cursor:pointer;text-align:left}
+#seite .sl{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:6px 8px;font-size:.88rem;cursor:pointer;color:var(--txt)}
+#seite .sl:hover{background:var(--card2)}
+#seite .sl.an{border-color:var(--acc);color:var(--acc)}
+#seite .sl i{font-style:normal;color:var(--grn)}
+.leer{color:var(--mut);font-size:.88rem;padding:6px 8px}
+@keyframes rein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#haupt>*{animation:rein .4s cubic-bezier(.2,.7,.2,1) both}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside id="seite"></aside>
+<div class="wrap">
+ <button class="thema" id="thema" aria-label="Farbschema umschalten"></button>
+ <main id="haupt"></main>
+</div>
+<script>
+"use strict";
+/* ================= Zeichen-Bausteine =================
+   s = Schritt, ab dem das Element sichtbar ist. Optionen: c Linie, f Füllung, e Ende-Schritt,
+   mv [dx,dy] fährt beim Erscheinen herein, to [schritt,dx,dy] bewegt später, rot/pv/rto Drehung. */
+const VW=320,VH=210,D=4.5;
+const R=(s,x,y,w,h,o)=>({k:"r",s,x,y,w,h,...o}),C=(s,x,y,r,o)=>({k:"c",s,x,y,r,...o}),L=(s,pts,o)=>({k:"l",s,pts,...o}),
+ A=(s,x1,y1,x2,y2,o)=>({k:"a",s,x1,y1,x2,y2,e:s+1,...o}),Q=(s,x,y,t,o)=>({k:"p",s,x,y,t,e:s+1,...o}),
+ T=(s,x,y,t,o)=>({k:"t",s,x,y,t,...o}),M=(s,x,y,r,o)=>({k:"m",s,x,y,r,e:s+1,...o}),
+ X=(s,x,y,o)=>({k:"x",s,x,y,...o}),H=(s,x,y,o)=>({k:"h",s,x,y,...o});
+function stern(x,y,n,ro,ri){const p=[];for(let i=0;i<n*2;i++){const r=i%2?ri:ro,w=Math.PI*i/n-Math.PI/2;p.push(x+r*Math.cos(w),y+r*Math.sin(w))}return p}
+function kopf(s,x,y,typ,g=1){const a=[C(s,x,y,20*g,{c:"txt",f:"card2"})],c="gold",lw=4*g,f="gold/40";
+ if(typ==="schlitz")a.push(L(s,[x-13*g,y,x+13*g,y],{c,lw}));
+ if(typ==="kreuz")a.push(L(s,[x-12*g,y,x+12*g,y],{c,lw}),L(s,[x,y-12*g,x,y+12*g],{c,lw}));
+ if(typ==="torx")a.push(L(s,stern(x,y,6,13*g,7*g),{zu:1,c,f,lw:1.5*g}));
+ if(typ==="penta")a.push(L(s,stern(x,y,5,13*g,7.5*g),{zu:1,c,f,lw:1.5*g}));
+ if(typ==="tri")for(let i=0;i<3;i++){const w=Math.PI*2*i/3-Math.PI/2;a.push(L(s,[x,y,x+12*g*Math.cos(w),y+12*g*Math.sin(w)],{c,lw}))}
+ if(typ==="hex")a.push(L(s,stern(x,y,3,11*g,11*g),{zu:1,c,f,lw:1.5*g}));
+ return a}
+
+/* ================= Inhalte ================= */
+const BEREICHE=[
+ {id:"grund",n:"Grundlagen",f:"blue",s:"🧭",d:"Fehler finden und sicher arbeiten, bevor die erste Schraube fällt."},
+ {id:"werkzeug",n:"Werkzeug",f:"gold",s:"🔧",d:"Schraubenköpfe erkennen und mit dem Multimeter messen."},
+ {id:"handy",n:"Smartphone",f:"grn",s:"📱",d:"Verklebte Gehäuse öffnen und den Akku tauschen."},
+ {id:"computer",n:"Computer",f:"lila",s:"💻",d:"Arbeitsspeicher aufrüsten, Lüfter reinigen, Wärmeleitpaste erneuern."},
+ {id:"haushalt",n:"Haushalt",f:"orange",s:"🧺",d:"Waschmaschine und Kaffeemaschine wieder flottmachen."},
+ {id:"loeten",n:"Löten",f:"red",s:"🔥",d:"Sauber löten und schlechte Lötstellen erkennen."}];
+
+const LEKTIONEN=[
+{id:"g1",b:"grund",t:"Erst denken, dann schrauben",k:"So findest du die Ursache, bevor du etwas öffnest.",
+ st:[["Das Symptom genau beschreiben","Was passiert genau – und was nicht? „Geht nicht an“ ist etwas anderes als „lädt nicht“ oder „Bild bleibt schwarz“."],
+  ["Das Einfache zuerst","Anderes Kabel, anderes Netzteil, andere Steckdose. Sehr viele „Defekte“ sitzen außerhalb des Geräts."],
+  ["Mögliche Ursachen sammeln","Welche Bauteile kommen in Frage? Schreib sie auf: Akku, Ladebuchse, Display."],
+  ["Testen statt raten","Schließe eine Ursache nach der anderen aus. Was übrig bleibt, ist der Fehler."],
+  ["Dann erst das Ersatzteil","Erst wenn die Ursache feststeht, lohnt sich der Kauf. Die Modellnummer steht meist auf der Rückseite oder in den Einstellungen."]],
+ el:[R(1,30,35,60,130,{r:8,c:"txt",f:"card2"}),R(1,35,45,50,105,{r:3,f:"bg",c:"line"}),T(1,60,104,"?",{z:24,c:"mut",b:1}),Q(1,84,18,"Symptom: geht nicht an"),
+  L(2,[60,165,60,190,130,190],{c:"mut",lw:2}),R(2,130,183,22,14,{r:3,c:"txt",f:"card2"}),Q(2,232,190,"Kabel & Netzteil tauschen",{c:"blue"}),
+  L(3,[92,100,198,53],{c:"line",lw:1.5}),L(3,[92,100,198,93],{c:"line",lw:1.5}),L(3,[92,100,198,133],{c:"line",lw:1.5}),
+  R(3,200,40,96,26,{r:6,c:"mut",f:"card"}),T(3,248,57,"Akku"),R(3,200,80,96,26,{r:6,c:"mut",f:"card"}),T(3,248,97,"Ladebuchse"),R(3,200,120,96,26,{r:6,c:"mut",f:"card"}),T(3,248,137,"Display"),
+  Q(3,248,20,"Mögliche Ursachen",{c:"gold"}),
+  X(4,308,53),X(4,308,133),R(4,200,80,96,26,{r:6,c:"grn",lw:2.5}),H(4,308,93),Q(4,248,165,"Testen statt raten",{c:"grn"}),
+  Q(5,236,165,"Erst Ursache, dann Teil",{c:"gold"})],
+ info:["Fehlersuche heißt: die Ursache eingrenzen, bevor du Geld oder Zeit in die falsche Reparatur steckst.",
+  "Symptom aufschreiben, das Einfache prüfen (Kabel, Netzteil, Steckdose), dann Bauteil für Bauteil ausschließen.",
+  "Wer rät, tauscht oft das falsche Teil. Wer testet, repariert meistens beim ersten Versuch.",
+  "Such im Netz nach „Modellnummer + Symptom“. Fast jeder Fehler ist schon einmal jemandem passiert."]},
+
+{id:"g2",b:"grund",t:"Strom weg!",k:"Die wichtigste Regel vor jeder Reparatur.",
+ st:[["Netzstecker ziehen","Ausschalten reicht nicht. Erst wenn der Stecker gezogen ist, liegt keine Netzspannung mehr am Gerät."],
+  ["Akku abklemmen","Bei Akkugeräten ist der Akku die Stromquelle. Sein Stecker wird immer als Erstes gelöst."],
+  ["Reststrom entladen","Halte den Einschalter etwa 10 Sekunden gedrückt. So entlädt sich, was noch im Gerät gespeichert ist."],
+  ["Vorsicht, Kondensatoren","In Netzteilen, Mikrowellen und Röhrenfernsehern speichern Kondensatoren gefährlich hohe Spannung – auch ohne Stecker. Diese Teile bleiben zu."],
+  ["Stromlos ist sicher","Erst jetzt wird geschraubt. Kein Kurzschluss, kein Stromschlag, kein zweiter Schaden."]],
+ el:[C(1,50,90,22,{c:"txt",f:"card2"}),C(1,43,90,3,{f:"txt"}),C(1,57,90,3,{f:"txt"}),
+  R(1,62,80,34,20,{r:4,f:"card",c:"txt",to:[1,36,0]}),L(1,[96,90,150,90],{c:"mut",lw:3,to:[1,36,0]}),Q(1,100,48,"Netzstecker ziehen",{c:"red"}),
+  R(2,190,60,116,90,{r:6,c:"txt",f:"card2"}),R(2,198,70,50,70,{r:4,c:"grn",f:"grn/20"}),T(2,223,109,"AKKU",{z:9,c:"grn",b:1}),
+  R(2,260,70,38,70,{r:3,c:"blue",f:"blue/20"}),L(2,[248,105,260,105],{c:"gold",lw:4}),X(2,254,105),Q(2,236,40,"Akku zuerst abklemmen",{c:"grn"}),
+  M(3,279,82,10),Q(3,236,170,"Einschalter 10 s drücken",{c:"gold"}),
+  R(4,40,140,22,40,{r:6,c:"red",f:"red/20"}),R(4,72,140,22,40,{r:6,c:"red",f:"red/20"}),T(4,110,165,"⚡",{z:18,c:"red"}),Q(4,84,197,"Netzteil: nie öffnen!",{c:"red"}),
+  H(5,160,118,{z:12}),Q(5,160,197,"Stromlos = sicher",{c:"grn"})],
+ info:["Stromlos machen heißt: Netzstecker ziehen, Akku abklemmen und gespeicherte Restenergie entladen.",
+  "Stecker raus, Akku-Stecker lösen, Einschalter gedrückt halten. Erst danach Werkzeug an die Platine.",
+  "Schon ein kleiner Kurzschluss kann eine Platine zerstören. Netzspannung von 230 V kann tödlich sein.",
+  "Netzteile, Mikrowellen und Röhrengeräte gehören in die Fachwerkstatt – ihre Kondensatoren bleiben lange geladen."]},
+
+{id:"w1",b:"werkzeug",t:"Schraubenköpfe erkennen",k:"Sechs Köpfe, die dir bei fast jeder Reparatur begegnen.",
+ st:[["Schlitz und Kreuzschlitz","Die Klassiker. Kreuzschlitz ist die häufigste Schraube in Elektronik, oft in den kleinen Größen 000 bis 1."],
+  ["Torx","Ein Stern mit sechs Zacken. Er überträgt viel Kraft und rutscht kaum ab – beliebt bei Laptops und Konsolen."],
+  ["Pentalobe und Tri-Point","Pentalobe hat fünf Blätter und sitzt an der Unterseite von iPhones. Tri-Point hat drei Flügel wie ein Y."],
+  ["Sechskant","Auch Inbus genannt. Du findest ihn an Fahrrädern, Möbeln und manchen Haushaltsgeräten."],
+  ["Erst erkennen, dann drehen","Schau genau hin, bevor du ansetzt. Der falsche Bit dreht den Schraubenkopf rund."]],
+ el:[kopf(1,60,60,"schlitz"),T(1,60,96,"Schlitz"),kopf(1,160,60,"kreuz"),T(1,160,96,"Kreuzschlitz"),Q(1,110,20,"Die Klassiker"),
+  kopf(2,260,60,"torx"),T(2,260,96,"Torx"),Q(2,248,20,"Stern mit 6 Zacken"),
+  kopf(3,60,148,"penta"),T(3,60,184,"Pentalobe"),kopf(3,160,148,"tri"),T(3,160,184,"Tri-Point"),Q(3,110,113,"Typisch für Handys",{c:"red"}),
+  kopf(4,260,148,"hex"),T(4,260,184,"Sechskant"),Q(4,258,113,"Auch: Inbus"),
+  M(5,160,60,25),Q(5,160,113,"Erst Kopf erkennen, dann Bit",{c:"grn"})],
+ info:["Der Schraubenkopf bestimmt, welches Werkzeug passt. Hersteller nutzen bewusst unterschiedliche Formen.",
+  "Zähle die Zacken: 4 = Kreuzschlitz, 5 = Pentalobe, 6 = Torx. Drei Flügel = Tri-Point, sechs Kanten = Sechskant.",
+  "Passt der Bit genau, greift er satt und wackelt nicht. Wackelt er, ist er zu klein oder die falsche Form.",
+  "Ein Bit-Set mit 30 bis 60 Bits deckt fast alle Geräte ab und kostet weniger als eine verpfuschte Schraube."]},
+
+{id:"w2",b:"werkzeug",t:"Messen mit dem Multimeter",k:"Spannung und Durchgang – die zwei wichtigsten Messungen.",
+ st:[["Das Multimeter","Ein Drehschalter wählt, was gemessen wird. Das Display zeigt den Wert."],
+  ["Messleitungen stecken","Schwarz kommt in die Buchse COM, Rot in die Buchse für Volt und Ohm (VΩ)."],
+  ["Spannung messen","Stelle auf Gleichspannung (V mit geradem Strich). Rot an Plus, Schwarz an Minus. Eine frische AA-Batterie zeigt gut 1,5 V."],
+  ["Durchgang prüfen","Im Durchgangsmodus piept das Gerät, wenn Strom fließen kann. So prüfst du Kabel und Sicherungen – immer ohne Strom."],
+  ["Kein Piepen = unterbrochen","Zeigt das Display „OL“, ist die Leitung unterbrochen: Kabelbruch oder durchgebrannte Sicherung."]],
+ el:[R(1,25,25,90,150,{r:10,c:"gold",f:"card2"}),R(1,35,35,70,30,{r:4,f:"bg",c:"line"}),C(1,70,110,24,{c:"txt",f:"card"}),L(1,[70,110,70,90],{c:"gold",lw:3}),
+  C(1,55,155,5,{c:"red",lw:2.5}),C(1,85,155,5,{c:"mut",lw:2.5}),Q(1,70,193,"Multimeter"),
+  L(2,[55,160,55,198,285,198,285,134],{c:"red",lw:2}),L(2,[85,160,85,186,195,186,195,134],{c:"mut",lw:2}),Q(2,214,55,"Schwarz = COM, Rot = VΩ",{c:"red"}),
+  R(3,190,96,100,36,{r:5,c:"grn",f:"grn/20",e:4}),R(3,290,106,7,16,{f:"grn",e:4}),T(3,204,118,"−",{z:13,b:1,e:4}),T(3,277,118,"+",{z:13,b:1,e:4}),
+  T(3,70,55,"1,52 V",{z:13,c:"grn",b:1,e:4}),Q(3,226,55,"Spannung messen (V)",{c:"grn"}),
+  L(4,[195,130,222,104,256,126,285,130],{c:"blue",lw:4}),T(4,70,55,"0,2 Ω",{z:13,c:"blue",b:1,e:5}),T(4,240,160,"♪ piep",{z:11,c:"blue",b:1,e:5}),Q(4,226,55,"Durchgang: es piept",{c:"blue"}),
+  X(5,239,115,{z:8}),T(5,70,55,"OL",{z:14,c:"red",b:1}),Q(5,222,55,"OL = unterbrochen",{c:"red"})],
+ info:["Ein Multimeter misst Spannung (Volt), Widerstand (Ohm) und prüft, ob eine Leitung durchgängig ist.",
+  "Messart wählen, Schwarz in COM, Rot in VΩ, Spitzen an die Messpunkte halten und den Wert ablesen.",
+  "1,5 V an der AA-Batterie = voll, unter etwa 1,1 V = leer. Piepen = Verbindung da, „OL“ = unterbrochen.",
+  "Durchgang und Widerstand nur am stromlosen Gerät messen. An der Steckdose haben Anfänger nichts verloren."]},
+
+{id:"s1",b:"handy",t:"Verklebtes Gehäuse öffnen",k:"Mit Wärme, Saugheber und Plektrum – ohne Glasbruch.",
+ st:[["Kleber hält alles zusammen","Bei den meisten Smartphones ist Display oder Rückseite rundum verklebt. Schrauben gibt es außen oft keine."],
+  ["Den Rand erwärmen","Mit Föhn oder Wärmekissen etwa zwei Minuten den Rand erwärmen. Gut warm, aber noch anfassbar – dann wird der Kleber weich."],
+  ["Mit dem Saugheber ziehen","Saugheber nahe am Rand aufsetzen und gleichmäßig ziehen, bis ein feiner Spalt entsteht."],
+  ["Plektrum einschieben","Ein Plektrum in den Spalt stecken und flach rundum führen. Nicht tief einstechen: darunter liegen Kabel."],
+  ["Langsam aufklappen","Den Deckel vorsichtig anheben. Er hängt meist noch an dünnen Flachbandkabeln."]],
+ el:[R(1,60,112,200,26,{r:6,c:"txt",f:"card2"}),R(1,60,100,200,10,{r:4,c:"acc",f:"acc/20",to:[5,0,-30]}),L(1,[66,111,254,111],{c:"gold",lw:2,dash:1,e:5}),Q(1,160,160,"Kleber hält den Deckel",{c:"gold"}),
+  L(2,[100,90,106,82,100,74,106,66],{c:"red",lw:2,e:3}),L(2,[160,90,166,82,160,74,166,66],{c:"red",lw:2,e:3}),L(2,[220,90,226,82,220,74,226,66],{c:"red",lw:2,e:3}),Q(2,160,40,"Rand erwärmen, ca. 2 min",{c:"red"}),
+  L(3,[92,98,128,98],{c:"blue",lw:4,to:[5,0,-30]}),L(3,[110,98,110,72],{c:"blue",lw:3,to:[5,0,-30]}),C(3,110,64,8,{c:"blue",lw:2.5,to:[5,0,-30]}),A(3,150,90,150,60,{c:"blue"}),Q(3,220,40,"Saugheber: Spalt ziehen",{c:"blue"}),
+  L(4,[36,105,62,101,62,110],{zu:1,c:"grn",f:"grn/30",e:5}),A(4,75,150,245,150,{c:"grn"}),Q(4,160,170,"Plektrum rundum führen",{c:"grn"}),
+  L(5,[244,112,250,96,244,80],{c:"orange",lw:2.5}),M(5,247,96,11),Q(5,160,170,"Langsam – Kabel hängen dran",{c:"gold"})],
+ info:["Viele Handys sind verklebt statt verschraubt. Der Kleber dichtet auch gegen Wasser und Staub ab.",
+  "Erwärmen, mit dem Saugheber einen Spalt ziehen, Plektrum einschieben und den Kleber rundum durchtrennen.",
+  "Geht der Deckel schwer, ist der Kleber noch zu kalt. Mehr Wärme statt mehr Kraft – sonst bricht das Glas.",
+  "Nach der Reparatur gehört neuer Kleber oder eine neue Dichtung hinein. Wasserdicht ist das Gerät danach oft nicht mehr."]},
+
+{id:"s2",b:"handy",t:"Akku tauschen",k:"Die häufigste Handy-Reparatur – Schritt für Schritt.",
+ st:[["Das geöffnete Handy","Der Akku nimmt den meisten Platz ein. Oben sitzt die Hauptplatine, dazwischen der Akku-Stecker."],
+  ["Akku-Stecker zuerst lösen","Den Stecker mit einem Kunststoffwerkzeug nach oben abhebeln. Jetzt ist das Gerät stromlos."],
+  ["Klebelaschen ziehen","Der Akku klebt auf Zugstreifen. Die Laschen langsam und möglichst flach herausziehen, damit sie nicht reißen."],
+  ["Alten Akku herausnehmen","Nie mit Metall hebeln und den Akku nicht knicken oder anstechen – ein Lithium-Akku kann dabei Feuer fangen."],
+  ["Neuen Akku einsetzen","Neuen Akku einkleben, Stecker andrücken, bis er einrastet. Vor dem Verkleben einmal einschalten und testen."]],
+ el:[R(1,110,12,100,170,{r:14,c:"txt",f:"card2"}),R(1,118,20,84,38,{r:4,c:"blue",f:"blue/20"}),T(1,160,43,"Platine",{z:9,c:"blue"}),
+  R(1,125,72,70,95,{r:6,c:"mut",f:"mut/20",to:[4,105,0]}),T(1,160,123,"AKKU",{z:10,c:"mut",b:1,to:[4,105,0]}),L(1,[160,72,160,58],{c:"gold",lw:4,e:3}),Q(1,160,197,"Geöffnet: Akku und Platine"),
+  M(2,160,65,10),A(2,60,65,142,65,{c:"gold"}),Q(2,160,197,"Zuerst Akku-Stecker lösen",{c:"gold"}),
+  L(3,[138,167,138,179],{c:"txt",lw:4,e:4}),L(3,[182,167,182,179],{c:"txt",lw:4,e:4}),A(3,222,174,285,174,{c:"blue"}),Q(3,160,197,"Klebelaschen flach ziehen",{c:"blue"}),
+  Q(4,160,197,"Nie mit Metall hebeln!",{c:"red"}),
+  R(5,125,72,70,95,{r:6,c:"grn",f:"grn/30",mv:[-112,0]}),T(5,160,118,"NEU",{z:10,c:"grn",b:1}),L(5,[160,72,160,58],{c:"gold",lw:4}),H(5,160,142),Q(5,160,197,"Einsetzen und anstecken",{c:"grn"})],
+ info:["Akkus verschleißen. Nach etwa 500 bis 800 Ladezyklen ist oft nur noch 80 % der Kapazität übrig.",
+  "Gerät öffnen, Akku-Stecker lösen, Klebestreifen herausziehen, Akku tauschen, anstecken, testen, verkleben.",
+  "Ein neuer Akku bringt die alte Laufzeit zurück – für einen Bruchteil des Preises eines neuen Handys.",
+  "Entlade den Akku vor der Reparatur auf unter 25 %. Ist er aufgebläht, nicht mehr laden und zum Wertstoffhof bringen."]},
+
+{id:"c1",b:"computer",t:"Arbeitsspeicher aufrüsten",k:"RAM im Laptop einsetzen: schräg rein, runterdrücken, Klick.",
+ st:[["Der RAM-Steckplatz","Auf der Hauptplatine sitzt der Steckplatz. Zwei Klammern halten den Riegel später fest. Vorher: Strom weg und Akku abklemmen."],
+  ["Die Kerbe beachten","Der Riegel hat eine Kerbe, der Steckplatz einen Steg. Er passt nur in einer Richtung."],
+  ["Schräg einstecken","Den Riegel schräg ansetzen und gleichmäßig einschieben, bis die goldenen Kontakte fast verschwunden sind."],
+  ["Herunterdrücken","Jetzt den Riegel flach nach unten drücken, bis die Klammern hörbar einrasten."],
+  ["Eingerastet","Der Riegel liegt flach und sitzt fest. Nach dem Start prüfst du in den Systeminfos, ob der Speicher erkannt wird."]],
+ el:[R(1,30,150,260,10,{r:2,c:"blue",f:"blue/20"}),R(1,68,134,16,16,{r:2,c:"txt",f:"card2"}),R(1,236,126,6,24,{r:2,c:"mut",f:"card"}),Q(1,160,184,"Platine mit RAM-Steckplatz"),
+  R(2,90,24,140,34,{r:3,c:"grn",f:"grn/20",e:3}),L(2,[150,58,150,49],{c:"gold",lw:5,e:3}),M(2,150,54,9),Q(2,160,80,"Kerbe muss zum Steg passen",{c:"gold"}),
+  R(3,84,137,150,8,{r:2,c:"grn",f:"grn/30",rot:-28,pv:[84,141],rto:[4,0]}),Q(3,170,30,"Schräg einstecken",{c:"grn"}),
+  A(4,200,84,200,124,{c:"gold"}),Q(4,200,70,"Runterdrücken bis Klick",{c:"gold"}),
+  M(5,239,138,13),H(5,160,112),Q(5,160,184,"Klammern sind eingerastet",{c:"grn"})],
+ info:["Arbeitsspeicher (RAM) ist das Kurzzeitgedächtnis des Computers. Mehr RAM hilft bei vielen offenen Programmen.",
+  "Riegel an der Kerbe ausrichten, schräg einstecken, flach herunterdrücken, bis beide Klammern einrasten.",
+  "Sitzt der Riegel schief, startet der Laptop nicht oder piept. Dann herausnehmen und neu einsetzen.",
+  "Vor dem Kauf prüfen: Welcher Typ passt (zum Beispiel DDR4 oder DDR5)? Ist der Speicher überhaupt gesteckt oder verlötet?"]},
+
+{id:"c2",b:"computer",t:"Lüfter und Wärmeleitpaste",k:"Wenn der Rechner heiß und laut wird.",
+ st:[["Staub bremst den Lüfter","Über die Jahre setzt sich Staub in Lüfter und Kühlrippen. Die warme Luft kommt nicht mehr hinaus."],
+  ["Die Folge: Hitze","Der Prozessor wird heiß, der Lüfter dreht voll auf und der Rechner drosselt sein Tempo."],
+  ["Lüfter reinigen","Das Lüfterrad mit dem Finger festhalten und den Staub mit Druckluft oder Pinsel entfernen."],
+  ["Neue Wärmeleitpaste","Alte, eingetrocknete Paste mit Isopropanol abwischen. Dann einen erbsengroßen Punkt neue Paste mittig auftragen."],
+  ["Kühler aufsetzen","Den Kühler gerade aufsetzen und die Schrauben über Kreuz anziehen. Der Druck verteilt die Paste von selbst."]],
+ el:[C(1,80,95,45,{c:"txt",f:"card2"}),L(1,[80,95,80,54],{c:"mut",lw:5}),L(1,[80,95,121,95],{c:"mut",lw:5}),L(1,[80,95,80,136],{c:"mut",lw:5}),L(1,[80,95,39,95],{c:"mut",lw:5}),C(1,80,95,10,{f:"txt"}),
+  C(1,58,72,5,{f:"mut",e:3}),C(1,102,76,4,{f:"mut",e:3}),C(1,100,116,5,{f:"mut",e:3}),C(1,60,114,4,{f:"mut",e:3}),Q(1,84,165,"Staub bremst den Lüfter"),
+  T(2,80,30,"95 °C",{z:14,c:"red",b:1,e:3}),Q(2,84,165,"Folge: heiß und laut",{c:"red"}),
+  A(3,165,40,122,70,{c:"blue"}),Q(3,96,165,"Festhalten und ausblasen",{c:"blue"}),
+  R(4,205,70,80,80,{r:4,c:"blue",f:"blue/20"}),T(4,245,60,"CPU",{c:"blue",b:1,e:5}),C(4,245,110,7,{f:"mut",c:"txt",e:5}),Q(4,245,170,"Paste: erbsengroß",{c:"gold"}),
+  R(5,198,63,94,94,{r:6,c:"gold",f:"gold/30",mv:[0,-50]}),T(5,245,114,"Kühler",{c:"gold",b:1}),T(5,80,30,"55 °C",{z:14,c:"grn",b:1}),Q(5,236,175,"Über Kreuz anziehen",{c:"grn"})],
+ info:["Wärmeleitpaste füllt winzige Unebenheiten zwischen Prozessor und Kühler und leitet die Hitze ab.",
+  "Staub entfernen, alte Paste abwischen, kleinen Punkt neue Paste auftragen, Kühler gleichmäßig festschrauben.",
+  "Ein lauter, heißer Rechner ist selten kaputt. Meist reichen Reinigung und frische Paste für viele Grad weniger.",
+  "Lass den Lüfter beim Ausblasen nie frei drehen. Zu hohe Drehzahl kann Lager und Elektronik beschädigen."]},
+
+{id:"h1",b:"haushalt",t:"Waschmaschine pumpt nicht ab",k:"Meist ist nur das Flusensieb verstopft.",
+ st:[["Wasser bleibt stehen","Das Programm bricht ab und in der Trommel steht Wasser. Häufigste Ursache: ein verstopftes Flusensieb."],
+  ["Stecker raus, Klappe auf","Zuerst den Netzstecker ziehen. Unten rechts oder links sitzt eine kleine Klappe."],
+  ["Restwasser ablassen","Hinter der Klappe sitzt oft ein kleiner Schlauch. Flache Schale unterstellen und das Wasser ablaufen lassen."],
+  ["Sieb herausdrehen","Das Flusensieb gegen den Uhrzeigersinn herausdrehen. Flusen, Münzen und Haarklammern entfernen."],
+  ["Reinigen und einsetzen","Sieb abspülen, auch in die Öffnung schauen, dann wieder fest eindrehen. Sonst läuft später Wasser aus."]],
+ el:[R(1,90,15,140,170,{r:8,c:"txt",f:"card2"}),L(1,[90,40,230,40],{c:"line",lw:2}),C(1,160,92,40,{c:"blue",f:"blue/20"}),R(1,190,160,30,18,{r:3,c:"orange",f:"card"}),
+  L(1,[127,108,193,108],{c:"blue",lw:4,e:4}),Q(1,125,198,"Wasser steht in der Trommel",{c:"blue"}),
+  M(2,205,169,15),Q(2,125,198,"Stecker raus, Klappe auf",{c:"orange"}),
+  L(3,[240,186,246,200,290,200,296,186],{c:"txt",lw:2}),L(3,[220,172,256,172,266,190],{c:"blue",lw:3,e:5}),Q(3,125,198,"Restwasser ablassen",{c:"blue"}),
+  C(4,274,140,13,{c:"gold",f:"gold/30",mv:[-68,29],to:[5,-69,29]}),C(4,270,137,2.5,{f:"mut",e:5}),C(4,278,144,2.5,{f:"mut",e:5}),Q(4,125,198,"Sieb links herum lösen",{c:"gold"}),
+  H(5,160,92,{z:12}),Q(5,125,198,"Reinigen, fest eindrehen",{c:"grn"})],
+ info:["Das Flusensieb schützt die Laugenpumpe vor Flusen, Münzen und Kleinteilen aus der Wäsche.",
+  "Stecker ziehen, Klappe öffnen, Restwasser ablassen, Sieb herausdrehen, reinigen, wieder fest eindrehen.",
+  "Steht Wasser in der Trommel, ist fast immer das Sieb oder der Ablaufschlauch verstopft – selten die Pumpe selbst.",
+  "Leg Handtücher bereit: Es kommt mehr Wasser, als man denkt. Das Sieb alle paar Monate vorsorglich reinigen."]},
+
+{id:"h2",b:"haushalt",t:"Kaffeemaschine entkalken",k:"Kalk ist der häufigste Grund für langsame, laute Maschinen.",
+ st:[["So fließt das Wasser","Das Wasser läuft vom Tank durch ein Heizelement und von dort in die Tasse."],
+  ["Kalk setzt sich fest","Beim Erhitzen lagert sich Kalk im Heizelement ab. Das Rohr wird enger, die Maschine langsam und laut."],
+  ["Entkalker einfüllen","Entkalker nach Angabe des Herstellers mit Wasser mischen und in den Tank füllen."],
+  ["Durchlaufen lassen","Die Lösung durchlaufen lassen, zwischendurch einige Minuten einwirken lassen. Der Kalk löst sich."],
+  ["Klar nachspülen","Mindestens zwei Tankfüllungen klares Wasser durchlaufen lassen. Erst dann wieder Kaffee kochen."]],
+ el:[R(1,30,45,60,85,{r:6,c:"blue",f:"blue/20"}),T(1,60,146,"Tank",{c:"blue"}),L(1,[90,110,130,110,130,160,220,160,220,70,260,70,260,96],{c:"txt",lw:5}),
+  R(1,150,150,50,20,{r:4,c:"red",f:"red/20"}),T(1,175,192,"Heizung",{c:"red"}),L(1,[244,110,250,142,270,142,276,110],{c:"txt",lw:2}),Q(1,170,22,"Wasser fließt durch die Heizung"),
+  C(2,160,160,3.5,{f:"txt",e:4}),C(2,172,158,4,{f:"txt",e:4}),C(2,184,161,3.5,{f:"txt",e:4}),C(2,194,159,4,{f:"txt",e:4}),M(2,176,160,20),Q(2,170,22,"Kalk setzt sich fest",{c:"gold"}),
+  R(3,34,82,52,44,{r:3,f:"gold/40",e:5}),Q(3,170,22,"Entkalker und Wasser einfüllen",{c:"gold"}),
+  A(4,96,100,124,100,{c:"blue"}),A(4,232,150,232,84,{c:"blue"}),Q(4,170,22,"Durchlaufen und einwirken",{c:"blue"}),
+  R(5,34,82,52,44,{r:3,f:"blue/50"}),H(5,260,126),Q(5,170,22,"2 × mit klarem Wasser spülen",{c:"grn"})],
+ info:["Kalk ist gelöstes Gestein aus dem Leitungswasser. Beim Erhitzen fällt er aus und setzt sich im Gerät ab.",
+  "Entkalker ansetzen, durchlaufen und einwirken lassen, danach gründlich mit klarem Wasser nachspülen.",
+  "Wird die Maschine langsamer, lauter oder der Kaffee kälter, ist es höchste Zeit zum Entkalken.",
+  "Bei hartem Wasser alle ein bis zwei Monate entkalken. Essig kann Dichtungen angreifen – besser Entkalker nehmen."]},
+
+{id:"l1",b:"loeten",t:"Löten: die Grundlagen",k:"Erst erhitzen, dann Lot zuführen.",
+ st:[["Die Lötstelle","Das Bein des Bauteils steckt durch die Platine. Rund um das Loch liegt das Lötauge aus Kupfer."],
+  ["Beides erhitzen","Die Lötspitze berührt Lötauge und Bein gleichzeitig. Ein bis zwei Sekunden reichen."],
+  ["Lot zuführen","Das Lot kommt an die erhitzte Stelle – nicht an die Lötspitze. Es schmilzt und fließt von selbst."],
+  ["Der Kegel entsteht","Das Lot zieht sich als kleiner Kegel um das Bein. Jetzt reicht es: nicht zu viel Lot nehmen."],
+  ["Lot weg, dann der Kolben","Erst das Lot wegnehmen, dann den Lötkolben. Die Stelle zwei Sekunden ruhig abkühlen lassen."]],
+ el:[R(1,40,130,240,12,{r:2,c:"grn",f:"grn/20"}),L(1,[132,130,188,130],{c:"gold",lw:4}),R(1,140,150,40,22,{r:3,c:"txt",f:"card2"}),L(1,[160,150,160,92],{c:"mut",lw:3}),Q(1,160,197,"Bein steckt im Lötauge"),
+  L(2,[58,62,70,50,152,121,146,128],{zu:1,c:"red",f:"red/30",e:5}),Q(2,150,24,"Spitze heizt Pad UND Bein",{c:"red"}),
+  L(3,[272,62,172,126],{c:"txt",lw:2.5,e:4}),Q(3,214,38,"Lot an die Lötstelle",{c:"blue"}),
+  L(4,[138,129,160,103,182,129],{zu:1,c:"txt",f:"mut"}),Q(4,244,96,"Lot fließt zum Kegel",{c:"gold"}),
+  H(5,208,112),Q(5,160,50,"Erst Lot weg, dann Kolben",{c:"grn"})],
+ info:["Löten verbindet Metallteile mit geschmolzenem Lot. So entsteht eine feste, leitende Verbindung.",
+  "Spitze reinigen, Lötauge und Bein erhitzen, Lot zuführen, Lot wegnehmen, Kolben wegnehmen, abkühlen lassen.",
+  "Eine gute Lötstelle dauert nur drei bis vier Sekunden. Wer länger brät, beschädigt Bauteil und Platine.",
+  "Für bleifreies Lot sind etwa 350 °C ein guter Startwert. Immer lüften und nach dem Löten die Hände waschen."]},
+
+{id:"l2",b:"loeten",t:"Gute und kalte Lötstellen",k:"Kegel oder Kugel? So erkennst du Fehler sofort.",
+ st:[["Die gute Lötstelle","Sie sieht aus wie ein kleiner Kegel oder Vulkan. Das Lot liegt glatt am Lötauge und am Bein an."],
+  ["Die kalte Lötstelle","Das Lot sitzt als Kugel auf dem Bein und wirkt matt. Es hat das Lötauge nicht benetzt – Wackelkontakt."],
+  ["Die Lötbrücke","Zu viel Lot verbindet zwei benachbarte Lötaugen. Das ist ein Kurzschluss."],
+  ["So reparierst du sie","Die Stelle noch einmal erhitzen und etwas frisches Lot zugeben. Das Flussmittel darin lässt das Lot wieder fließen."],
+  ["Kontrolle","Jede Lötstelle kurz ansehen: Kegel statt Kugel, kein Lot zwischen zwei Lötaugen."]],
+ el:[R(1,20,130,280,12,{r:2,c:"grn",f:"grn/20"}),L(1,[70,130,70,88],{c:"mut",lw:3}),L(1,[160,130,160,88],{c:"mut",lw:3}),L(1,[238,130,238,88],{c:"mut",lw:3}),L(1,[262,130,262,88],{c:"mut",lw:3}),
+  L(1,[50,129,70,100,90,129],{zu:1,c:"txt",f:"mut"}),T(1,70,162,"Gut",{c:"grn",b:1}),H(1,70,182),Q(1,74,66,"Kegel, glatt",{c:"grn"}),
+  C(2,160,116,13,{c:"txt",f:"mut/50"}),T(2,160,162,"Kalt",{c:"red",b:1}),X(2,160,182),Q(2,160,40,"Kugel, matt: kein Kontakt",{c:"red"}),
+  R(3,228,112,44,17,{r:8,c:"txt",f:"mut"}),T(3,250,162,"Brücke",{c:"red",b:1}),X(3,250,182),Q(3,236,66,"Zwei Pads verbunden",{c:"red"}),
+  A(4,160,56,160,96,{c:"gold"}),Q(4,160,40,"Nacherhitzen + frisches Lot",{c:"gold"}),
+  M(5,70,115,25),Q(5,160,40,"Prüfen: Kegel statt Kugel",{c:"grn"})],
+ info:["Eine kalte Lötstelle hat keinen sicheren Kontakt, weil das Lot nicht richtig am Metall haftet.",
+  "Gut = Kegel mit glatter Oberfläche. Schlecht = Kugel, matt und körnig, Risse oder Lot zwischen zwei Lötaugen.",
+  "Kalte Lötstellen verursachen Wackelkontakte: Das Gerät fällt aus, wenn es warm wird oder bewegt wird.",
+  "Bleifreies Lot glänzt von Natur aus weniger. Achte deshalb vor allem auf die Form, nicht nur auf den Glanz."]}
+];
+
+const FRAGEN=[
+ {bild:kopf(1,160,105,"torx",3.6),f:"Welcher Schraubenkopf ist das?",a:["Torx","Kreuzschlitz","Pentalobe","Sechskant"],e:"Ein Stern mit sechs Zacken ist ein Torx.",l:"w1"},
+ {bild:kopf(1,160,105,"penta",3.6),f:"Welcher Schraubenkopf ist das?",a:["Pentalobe","Torx","Tri-Point","Schlitz"],e:"Fünf Blätter: Das ist ein Pentalobe, wie an der Unterseite von iPhones.",l:"w1"},
+ {bild:kopf(1,160,105,"tri",3.6),f:"Welcher Schraubenkopf ist das?",a:["Tri-Point","Kreuzschlitz","Torx","Sechskant"],e:"Drei Flügel in Y-Form: ein Tri-Point.",l:"w1"},
+ {bild:[R(1,40,140,240,16,{r:3,c:"grn",f:"grn/20"}),L(1,[160,140,160,50],{c:"mut",lw:6}),C(1,160,112,30,{c:"txt",f:"mut/50"})],f:"Was ist hier zu sehen?",a:["Eine kalte Lötstelle","Eine gute Lötstelle","Eine Lötbrücke","Ein Lötauge ohne Lot"],e:"Das Lot sitzt als Kugel auf dem Bein und hat das Lötauge nicht benetzt: eine kalte Lötstelle.",l:"l2"},
+ {bild:[R(1,70,30,180,150,{r:14,c:"gold",f:"card2"}),R(1,90,50,140,60,{r:6,f:"bg",c:"line"}),T(1,160,92,"OL",{z:34,c:"red",b:1}),C(1,160,145,20,{c:"txt",f:"card"})],f:"Beim Durchgangstest zeigt das Multimeter „OL“. Was bedeutet das?",a:["Die Leitung ist unterbrochen","Die Leitung ist in Ordnung","Die Batterie ist voll","Es fließt zu viel Strom"],e:"„OL“ heißt: kein Durchgang. Das Kabel oder die Sicherung ist unterbrochen.",l:"w2"},
+ {f:"Was tust du als Erstes, bevor du ein Gerät öffnest?",a:["Vom Strom trennen","Alle Schrauben lösen","Das Display abziehen","Ersatzteile bestellen"],e:"Immer zuerst Stecker ziehen und den Akku abklemmen.",l:"g2"},
+ {f:"Welches Bauteil kann auch ohne Netzstecker noch gefährliche Spannung führen?",a:["Der Kondensator im Netzteil","Der Lüfter","Die Schraube am Gehäuse","Das Flachbandkabel"],e:"Kondensatoren speichern Energie. Netzteile bleiben deshalb zu.",l:"g2"},
+ {f:"Dein Handy geht nicht an. Was prüfst du zuerst?",a:["Anderes Kabel und Netzteil","Das Display tauschen","Die Platine ausbauen","Einen neuen Akku kaufen"],e:"Das Einfache zuerst: Viele Fehler sitzen außerhalb des Geräts.",l:"g1"},
+ {f:"Welche Schraube sitzt an der Unterseite von iPhones?",a:["Pentalobe","Sechskant","Schlitz","Torx"],e:"Apple nutzt dort Pentalobe-Schrauben mit fünf Blättern.",l:"w1"},
+ {f:"Wozu erwärmt man den Rand eines verklebten Handys?",a:["Damit der Kleber weich wird","Damit das Glas härter wird","Damit der Akku lädt","Damit die Schrauben sich lösen"],e:"Warmer Kleber gibt nach. Mit Gewalt statt Wärme bricht das Glas.",l:"s1"},
+ {f:"Warum löst man beim Handy zuerst den Akku-Stecker?",a:["Damit kein Kurzschluss entsteht","Damit der Akku schneller lädt","Weil er sonst festklebt","Damit das Display heller wird"],e:"Erst wenn der Akku abgeklemmt ist, ist die Platine stromlos.",l:"s2"},
+ {f:"Womit darfst du einen verklebten Akku nicht heraushebeln?",a:["Mit einem Metallwerkzeug","Mit einer Plastikkarte","Mit den Klebelaschen","Mit einem Kunststoffspatel"],e:"Metall kann den Akku anstechen. Ein Lithium-Akku kann dann Feuer fangen.",l:"s2"},
+ {f:"Wie setzt man einen RAM-Riegel im Laptop ein?",a:["Schräg einstecken, dann herunterdrücken","Gerade von oben hineindrücken","Mit zwei Schrauben festziehen","Erst einkleben, dann stecken"],e:"Schräg einschieben und flach drücken, bis die Klammern einrasten.",l:"c1"},
+ {f:"Wie viel Wärmeleitpaste kommt auf den Prozessor?",a:["Ein erbsengroßer Punkt","Eine fingerdicke Schicht","Die ganze Tube","Gar keine"],e:"Ein kleiner Punkt reicht. Der Kühler verteilt die Paste beim Anziehen.",l:"c2"},
+ {f:"Die Waschmaschine pumpt nicht ab. Was prüfst du zuerst?",a:["Das Flusensieb","Den Motor","Die Trommel","Die Türdichtung"],e:"Ein verstopftes Flusensieb ist die häufigste Ursache.",l:"h1"},
+ {f:"Was ist nach dem Entkalken der Kaffeemaschine wichtig?",a:["Zweimal mit klarem Wasser spülen","Sofort Kaffee kochen","Den Tank trocken lassen","Die Maschine einen Tag ausschalten"],e:"Reste vom Entkalker müssen vollständig herausgespült werden.",l:"h2"},
+ {f:"Was erhitzt du beim Löten mit der Spitze?",a:["Lötauge und Bein gleichzeitig","Nur das Lot","Nur das Bauteil","Die Rückseite der Platine"],e:"Beide Teile müssen heiß sein, damit das Lot an beiden haftet.",l:"l1"},
+ {f:"Rechne: Ein Akku hat 3,85 V und 4.000 mAh (= 4 Ah). Wie viel Energie speichert er?",a:["15,4 Wh","7,85 Wh","1.540 Wh","4,0 Wh"],e:"Energie = Spannung × Kapazität: 3,85 V × 4 Ah = 15,4 Wh.",l:"s2"},
+ {f:"Rechne: Ein Akku hatte neu 4.000 mAh, jetzt noch 3.200 mAh. Wie viel Prozent sind übrig?",a:["80 %","75 %","32 %","90 %"],e:"3.200 ÷ 4.000 = 0,8 – das sind 80 %.",l:"s2"},
+ {f:"Rechne: Ein Ladegerät liefert 5 V und 2 A. Wie viel Leistung ist das?",a:["10 W","2,5 W","7 W","52 W"],e:"Leistung = Spannung × Strom: 5 V × 2 A = 10 W.",l:"w2"},
+ {f:"Rechne: Ein neues Handy kostet 600 €, der Akkutausch in Eigenregie 35 €. Wie viel sparst du?",a:["565 €","635 €","535 €","35 €"],e:"600 € − 35 € = 565 €.",l:"g1"},
+ {f:"Du misst an einer AA-Batterie 0,9 V. Was heißt das?",a:["Die Batterie ist leer","Die Batterie ist voll","Das Multimeter ist kaputt","Die Batterie ist falsch herum"],e:"Eine volle AA-Batterie hat gut 1,5 V. Unter etwa 1,1 V ist sie leer.",l:"w2"}
+];
+
+/* ================= Zustand ================= */
+const $=s=>document.querySelector(s);
+const KEY="reparatur_schule_v1";
+let Z={g:{},best:0,thema:"dunkel"};
+try{Object.assign(Z,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+function sich(){try{localStorage.setItem(KEY,JSON.stringify(Z))}catch(e){}}
+const BM={},LM={};BEREICHE.forEach(b=>{BM[b.id]=b;b.l=LEKTIONEN.filter(l=>l.b===b.id)});LEKTIONEN.forEach(l=>LM[l.id]=l);
+let ROUTE="",SP=null,QZ=null,SUCHE="";
+
+/* ================= Farbschema ================= */
+const THEMEN=[["dunkel","☾ Dunkel"],["hell","☀ Hell"],["auto","◐ Auto"]];
+let FARB={};
+const mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+function thema(){const m=Z.thema==="auto"?(mq&&!mq.matches?"hell":"dunkel"):Z.thema;
+ document.documentElement.dataset.thema=m;
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=m==="hell"?"#f3f5f8":"#05080d";
+ $("#thema").textContent=(THEMEN.find(t=>t[0]===Z.thema)||THEMEN[0])[1];
+ const cs=getComputedStyle(document.documentElement);
+ ["bg","card","card2","line","txt","mut","grn","red","gold","blue","lila","orange"].forEach(k=>FARB[k]=cs.getPropertyValue("--"+k).trim());
+ malBild()}
+$("#thema").onclick=()=>{const i=THEMEN.findIndex(t=>t[0]===Z.thema);Z.thema=THEMEN[(i+1)%3][0];sich();thema()};
+if(mq&&mq.addEventListener)mq.addEventListener("change",()=>{if(Z.thema==="auto")thema()});
+
+/* ================= Zeichnen ================= */
+const kl=v=>v<0?0:v>1?1:v,ease=p=>1-Math.pow(1-p,3);
+function col(n,acc){if(!n)return null;let[a,al]=n.split("/");if(a==="acc")a=acc;const h=FARB[a]||"#888888";if(!al)return h;
+ const v=parseInt(h.slice(1),16);return"rgba("+(v>>16)+","+(v>>8&255)+","+(v&255)+","+al/100+")"}
+function prep(els){els=els.flat();const n={},i={};els.forEach(e=>n[e.s]=(n[e.s]||0)+1);
+ return els.map(e=>{const k=i[e.s]=(i[e.s]||0)+1;return{...e,t0:(e.s-1)*D+.15+(k-1)*Math.min(.3,2.4/n[e.s])}})}
+function rr(c,x,y,w,h,r){r=Math.min(r||0,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const MONO='"JetBrains Mono",ui-monospace,Consolas,monospace';
+function zeichne(c,els,t,jetzt,acc,boxen){
+ c.lineCap="round";c.lineJoin="round";
+ c.strokeStyle=col("line/60");c.lineWidth=.5;c.beginPath();for(let x=40;x<VW;x+=40){c.moveTo(x,0);c.lineTo(x,VH)}for(let y=35;y<VH;y+=35){c.moveTo(0,y);c.lineTo(VW,y)}c.stroke();
+ for(const e of els){
+  let p=kl((t-e.t0)/(e.k==="l"||e.k==="a"?.8:.55));if(p<=0)continue;p=ease(p);
+  let al=1;if(e.e){const q=kl((t-(e.e-1)*D)/.35);if(q>=1)continue;al=1-q}
+  let dx=0,dy=0;if(e.mv){dx+=(1-p)*e.mv[0];dy+=(1-p)*e.mv[1]}
+  if(e.to){const pt=ease(kl((t-(e.to[0]-1)*D-.5)/1.3));dx+=pt*e.to[1];dy+=pt*e.to[2]}
+  c.save();c.translate(dx,dy);
+  if(e.rot!=null){let w=e.rot;if(e.rto)w+=(e.rto[1]-e.rot)*ease(kl((t-(e.rto[0]-1)*D-.7)/1.2));c.translate(e.pv[0],e.pv[1]);c.rotate(w*Math.PI/180);c.translate(-e.pv[0],-e.pv[1])}
+  const st=col(e.c,acc),fl=col(e.f,acc);c.lineWidth=e.lw||1.6;c.setLineDash(e.dash?[5,4]:[]);
+  if(e.k==="r"){c.globalAlpha=al*p;rr(c,e.x,e.y,e.w,e.h,e.r);if(fl){c.fillStyle=fl;c.fill()}if(st){c.strokeStyle=st;c.stroke()}}
+  else if(e.k==="c"){c.globalAlpha=al*p;c.beginPath();c.arc(e.x,e.y,e.r*(.5+.5*p),0,7);if(fl){c.fillStyle=fl;c.fill()}if(st){c.strokeStyle=st;c.stroke()}}
+  else if(e.k==="l"){const P=e.pts.slice();if(e.zu)P.push(P[0],P[1]);let ges=0;const sg=[];for(let i=2;i<P.length;i+=2){const d=Math.hypot(P[i]-P[i-2],P[i+1]-P[i-1]);sg.push(d);ges+=d}
+   if(fl){c.globalAlpha=al*p*p;c.beginPath();c.moveTo(P[0],P[1]);for(let i=2;i<P.length;i+=2)c.lineTo(P[i],P[i+1]);c.fillStyle=fl;c.fill()}
+   c.globalAlpha=al;let rest=ges*p;c.beginPath();c.moveTo(P[0],P[1]);for(let i=0;i<sg.length&&rest>0;i++){const f=Math.min(1,rest/(sg[i]||1));c.lineTo(P[i*2]+(P[i*2+2]-P[i*2])*f,P[i*2+1]+(P[i*2+3]-P[i*2+1])*f);rest-=sg[i]}
+   c.strokeStyle=st||col("txt");c.stroke()}
+  else if(e.k==="a"){c.globalAlpha=al;const x=e.x1+(e.x2-e.x1)*p,y=e.y1+(e.y2-e.y1)*p,w=Math.atan2(e.y2-e.y1,e.x2-e.x1);c.strokeStyle=c.fillStyle=st||col("txt");c.lineWidth=2.2;
+   c.beginPath();c.moveTo(e.x1,e.y1);c.lineTo(x,y);c.stroke();c.beginPath();c.moveTo(x+5*Math.cos(w),y+5*Math.sin(w));c.lineTo(x-6*Math.cos(w-.5),y-6*Math.sin(w-.5));c.lineTo(x-6*Math.cos(w+.5),y-6*Math.sin(w+.5));c.closePath();c.fill()}
+  else if(e.k==="p"){c.globalAlpha=al*p;c.font="700 9.5px "+MONO;const w=c.measureText(e.t).width+14,h=17,x=Math.max(2,Math.min(VW-2-w,e.x-w/2)),y=e.y-h/2+(1-p)*5;
+   rr(c,x,y,w,h,8.5);c.fillStyle=col("card");c.fill();c.fillStyle=col((e.c||"acc")+"/16",acc);c.fill();c.strokeStyle=col(e.c||"acc",acc);c.lineWidth=1.2;c.stroke();
+   c.fillStyle=col(e.c||"acc",acc);c.textAlign="center";c.textBaseline="middle";c.fillText(e.t,x+w/2,y+h/2+.5);if(boxen&&al*p>.5)boxen.push({x,y,w,h,t:e.t})}
+  else if(e.k==="t"){c.globalAlpha=al*p;const z=e.z||10;c.font=(e.b?"800 ":"600 ")+z+"px "+MONO;c.fillStyle=st||col("txt");c.textAlign="center";c.textBaseline="alphabetic";c.fillText(e.t,e.x,e.y);
+   if(boxen&&al*p>.5){const w=c.measureText(e.t).width;boxen.push({x:e.x-w/2,y:e.y-z*.8,w,h:z,t:e.t})}}
+  else if(e.k==="m"){c.globalAlpha=al*p*(.7+.3*Math.sin(jetzt*5));c.strokeStyle=st||col("gold");c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,e.r+1.5*Math.sin(jetzt*5),0,7);c.stroke()}
+  else if(e.k==="x"){c.globalAlpha=al*p;const z=e.z||6;c.strokeStyle=col("red");c.lineWidth=3;c.beginPath();c.moveTo(e.x-z,e.y-z);c.lineTo(e.x+z,e.y+z);c.moveTo(e.x+z,e.y-z);c.lineTo(e.x-z,e.y+z);c.stroke()}
+  else if(e.k==="h"){c.globalAlpha=al*p;const z=e.z||7;c.strokeStyle=col("grn");c.lineWidth=3;c.beginPath();c.moveTo(e.x-z,e.y);c.lineTo(e.x-z*.3,e.y+z*.7);c.lineTo(e.x+z,e.y-z*.7);c.stroke()}
+  c.restore()}
+ c.globalAlpha=1}
+function gross(cv){const d=window.devicePixelRatio||1,w=cv.clientWidth||VW,W=Math.round(w*d),Hh=Math.round(w*VH/VW*d);if(cv.width!==W||cv.height!==Hh){cv.width=W;cv.height=Hh}
+ const c=cv.getContext("2d");c.setTransform(W/VW,0,0,W/VW,0,0);c.clearRect(0,0,VW,VH);return c}
+function malBild(){const cv=$("canvas.bild");if(!cv||!QZ||QZ.i>=QZ.fr.length)return;const q=QZ.fr[QZ.i].q;if(q.bild)zeichne(gross(cv),prep(q.bild),1e6,0,"gold")}
+
+/* ================= Ansichten ================= */
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const gesehen=b=>b.l.filter(l=>Z.g[l.id]).length;
+function vStart(){
+ const k=BEREICHE.map(b=>{const g=gesehen(b);return`<button class="k" style="--acc:var(--${b.f})" data-geh="b-${b.id}"><span class="sym">${b.s}</span><span class="kn">${b.n}</span><span class="kd">${b.d}</span>
+  <span class="fort"><span class="bal"><i style="width:${g/b.l.length*100}%"></i></span><span class="kz">${g}/${b.l.length}</span></span></button>`}).join("");
+ return`<div class="zeile1"><span class="meta">Kompass Schule · ${LEKTIONEN.length} Lektionen</span></div>
+ <h1 style="--acc:var(--grn)">Reparatur-Schule</h1><p class="sub">Reparieren statt wegwerfen. Jede Lektion ist ein kurzes Erklärvideo – tippe auf einen Bereich.</p>
+ <div class="bento">${k}<button class="k" style="--acc:var(--lila)" data-geh="quiz"><span class="sym">🎯</span><span class="kn">Quiz</span><span class="kd">10 zufällige Fragen: Bilder, Wissen und Rechnen.</span>
+  <span class="fort"><span class="kz">Bestwert: ${Z.best}/10</span></span></button></div>`}
+function vBereich(b){
+ return`<div style="--acc:var(--${b.f})"><div class="zeile1"><button class="zurueck" data-geh="">← Startseite</button></div>
+ <h1>${b.s} ${b.n}</h1><p class="sub">${b.d}</p><div class="liste">${b.l.map((l,i)=>`<button class="lk${Z.g[l.id]?" ges":""}" data-geh="l-${l.id}"><span class="nr">Lektion ${i+1}</span><b>${esc(l.t)}</b><span class="d">${esc(l.k)}</span><span class="ok">✓</span></button>`).join("")}</div></div>`}
+const INFO=[["Was ist das?","blue"],["So geht’s","grn"],["Was bedeutet es?","gold"],["Tipp","red"]];
+function vLektion(l){const b=BM[l.b],i=LEKTIONEN.indexOf(l),vor=LEKTIONEN[i-1],nach=LEKTIONEN[i+1];
+ return`<div style="--acc:var(--${b.f})"><div class="zeile1"><button class="zurueck" data-geh="b-${b.id}">← ${b.n}</button></div>
+ <div class="meta" style="margin-bottom:4px">Lektion ${b.l.indexOf(l)+1} von ${b.l.length}</div><h1>${esc(l.t)}</h1>
+ <div class="card"><canvas id="video" aria-label="Animation: ${esc(l.t)}"></canvas>
+  <div class="schritt"><span class="nr" id="snr"></span><b id="sti"></b><p id="stx"></p></div>
+  <div class="strg"><button class="b gross" id="play" aria-label="Abspielen oder Pause">❚❚</button><input type="range" id="spule" min="0" max="1000" value="0" aria-label="Spulen"><button class="b" id="neu" aria-label="Neustart">↻</button>
+   <span class="trenner"></span><span class="gruppe" id="tempo">${[[.5,"½×"],[1,"1×"],[2,"2×"]].map(v=>`<button class="b${v[0]===1?" an":""}" data-v="${v[0]}">${v[1]}</button>`).join("")}</span>
+   <span class="gruppe" id="schritte" style="margin-left:auto">${l.st.map((s,j)=>`<button class="b" data-s="${j}" aria-label="Schritt ${j+1}">${j+1}</button>`).join("")}</span></div></div>
+ <div class="infos">${l.info.map((t,j)=>`<div class="info" style="--acc:var(--${INFO[j][1]})"><div class="t">${INFO[j][0]}</div><p>${esc(t)}</p></div>`).join("")}</div>
+ <div class="nav2"><button class="btn grau" ${vor?`data-geh="l-${vor.id}"`:"disabled"}>← Zurück</button><button class="btn" ${nach?`data-geh="l-${nach.id}"`:`data-geh="quiz"`}>${nach?"Weiter →":"Zum Quiz →"}</button></div></div>`}
+
+function spieler(l){const cv=$("#video"),els=prep(l.el),n=l.st.length,ges=n*D,acc=BM[l.b].f,sp=$("#spule");
+ const S=SP={t:0,play:true,v:1,tot:0,schritt:-1,zieh:false};let zuletzt=performance.now();
+ function zeigeSchritt(){const s=Math.min(n-1,Math.floor(S.t/D));if(s===S.schritt)return;S.schritt=s;
+  $("#snr").textContent="SCHRITT "+(s+1)+" / "+n;$("#sti").textContent=l.st[s][0];$("#stx").textContent=l.st[s][1];
+  document.querySelectorAll("#schritte .b").forEach((b,j)=>b.classList.toggle("an",j===s));
+  if(s===n-1&&!Z.g[l.id]){Z.g[l.id]=1;sich();seite()}}
+ function bild(jetzt){if(S.tot)return;const dt=Math.min(.1,(jetzt-zuletzt)/1000);zuletzt=jetzt;
+  if(S.play&&!S.zieh){S.t+=dt*S.v;if(S.t>=ges){S.t=ges;S.play=false}}
+  $("#play").textContent=S.play?"❚❚":"▶";if(!S.zieh)sp.value=Math.round(S.t/ges*1000);
+  zeigeSchritt();zeichne(gross(cv),els,S.t,jetzt/1000,acc);requestAnimationFrame(bild)}
+ $("#play").onclick=()=>{if(S.t>=ges)S.t=0;S.play=!S.play};
+ $("#neu").onclick=()=>{S.t=0;S.play=true};
+ sp.oninput=()=>{S.zieh=true;S.t=sp.value/1000*ges};sp.onchange=()=>{S.zieh=false};
+ sp.addEventListener("pointerup",()=>S.zieh=false);
+ $("#tempo").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;S.v=+b.dataset.v;document.querySelectorAll("#tempo .b").forEach(x=>x.classList.toggle("an",x===b))};
+ $("#schritte").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;S.t=b.dataset.s*D;S.play=true};
+ requestAnimationFrame(bild)}
+
+/* ================= Quiz ================= */
+const misch=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function quizNeu(){QZ={fr:misch(FRAGEN).slice(0,10).map(q=>({q,opt:misch(q.a.map((t,i)=>i)),wahl:null})),i:0,p:0}}
+function vQuiz(){
+ const kopf=`<div style="--acc:var(--lila)"><div class="zeile1"><button class="zurueck" data-geh="">← Startseite</button></div><h1>🎯 Quiz</h1>`;
+ if(!QZ)return kopf+`<p class="sub">10 zufällige Fragen aus allen Bereichen. Nach jeder Antwort gibt es eine kurze Erklärung.</p>
+  <div class="card qk"><div class="meta">Dein Bestwert</div><div class="punkte">${Z.best}/10</div><div class="nav2"><button class="btn" data-q="neu">Quiz starten</button></div></div></div>`;
+ if(QZ.i>=QZ.fr.length){const fa=[...new Set(QZ.fr.filter(f=>f.opt[f.wahl]!==0).map(f=>f.q.l))];
+  return kopf+`<div class="card qk"><div class="meta">Ergebnis</div><div class="punkte">${QZ.p}/10</div><p class="sub" style="margin-bottom:6px">${QZ.p>=9?"Stark! Du kannst loslegen.":QZ.p>=6?"Gut gemacht – ein paar Lücken sind noch da.":"Schau dir die Lektionen noch einmal an."} Bestwert: ${Z.best}/10</p>
+   <div class="nav2"><button class="btn" data-q="neu">Noch einmal</button></div></div>
+   ${fa.length?`<div class="meta" style="margin:16px 0 8px">Zum Wiederholen</div><div class="liste">${fa.map(id=>`<button class="lk" style="--acc:var(--${BM[LM[id].b].f})" data-geh="l-${id}"><span class="nr">${BM[LM[id].b].n}</span><b>${esc(LM[id].t)}</b></button>`).join("")}</div>`:""}</div>`}
+ const f=QZ.fr[QZ.i],q=f.q,beantw=f.wahl!==null,ri=beantw&&f.opt[f.wahl]===0;
+ return kopf+`<div class="card qk"><div class="meta">Frage ${QZ.i+1} von 10 · ${QZ.p} Punkte</div>
+  ${q.bild?`<canvas class="bild" style="border-radius:12px;margin-top:10px;border:1px solid var(--line)"></canvas>`:""}
+  <div class="frage">${esc(q.f)}</div>
+  ${f.opt.map((o,j)=>`<button class="ant${beantw&&o===0?" ri":beantw&&j===f.wahl?" fa":""}" data-ant="${j}" ${beantw?"disabled":""}>${esc(q.a[o])}</button>`).join("")}
+  ${beantw?`<div class="erkl"><b style="color:var(--${ri?"grn":"red"})">${ri?"✓ Richtig":"✗ Falsch"}</b><br>${esc(q.e)}</div>
+   <div class="nav2"><button class="btn grau" data-geh="l-${q.l}">Zur Lektion</button><button class="btn" data-q="weiter">${QZ.i===9?"Ergebnis →":"Weiter →"}</button></div>`:""}</div></div>`}
+
+/* ================= Seitenleiste ================= */
+function seite(){const s=$("#seite"),q=SUCHE.trim().toLowerCase();let h="",treffer=0;
+ BEREICHE.forEach(b=>{const ls=b.l.filter(l=>!q||(l.t+" "+l.k+" "+b.n).toLowerCase().includes(q));if(!ls.length)return;treffer+=ls.length;
+  h+=`<button class="bh" style="--acc:var(--${b.f})" data-geh="b-${b.id}">${b.s} ${b.n}</button>`+ls.map(l=>`<button class="sl${ROUTE==="l-"+l.id?" an":""}" style="--acc:var(--${b.f})" data-geh="l-${l.id}"><span>${esc(l.t)}</span>${Z.g[l.id]?"<i>✓</i>":""}</button>`).join("")});
+ const liste=$("#sliste");
+ if(!liste){s.innerHTML=`<button class="marke" data-geh="">🛠️ Reparatur-Schule</button><input id="suche" type="search" placeholder="Lektion suchen …" aria-label="Lektion suchen"><div id="sliste"></div>`;
+  $("#suche").oninput=e=>{SUCHE=e.target.value;seite()}}
+ $("#sliste").innerHTML=(h||`<div class="leer">Keine Lektion gefunden.</div>`)+`<button class="bh" style="--acc:var(--lila)" data-geh="quiz">🎯 Quiz · Bestwert ${Z.best}/10</button>`}
+
+/* ================= Navigation ================= */
+function zeig(r){if(SP){SP.tot=1;SP=null}ROUTE=r;const h=$("#haupt");let m;
+ if(r==="quiz")h.innerHTML=vQuiz();
+ else if((m=/^b-(.+)/.exec(r))&&BM[m[1]])h.innerHTML=vBereich(BM[m[1]]);
+ else if((m=/^l-(.+)/.exec(r))&&LM[m[1]]){h.innerHTML=vLektion(LM[m[1]]);spieler(LM[m[1]])}
+ else{ROUTE="";h.innerHTML=vStart()}
+ malBild();seite();try{window.scrollTo(0,0)}catch(e){}}
+function geh(r){zeig(r);try{if(location.hash.slice(1)!==ROUTE)location.hash=ROUTE}catch(e){}}
+window.addEventListener("hashchange",()=>{let r="";try{r=location.hash.slice(1)}catch(e){}if(r!==ROUTE)zeig(r)});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-geh],[data-ant],[data-q]");if(!t||t.disabled)return;
+ if(t.dataset.geh!==undefined)return geh(t.dataset.geh);
+ if(t.dataset.q==="neu"){quizNeu();return zeig("quiz")}
+ if(t.dataset.q==="weiter"){QZ.i++;if(QZ.i>=QZ.fr.length&&QZ.p>Z.best){Z.best=QZ.p;sich()}return zeig("quiz")}
+ if(t.dataset.ant!==undefined){const f=QZ.fr[QZ.i];if(f.wahl!==null)return;f.wahl=+t.dataset.ant;if(f.opt[f.wahl]===0)QZ.p++;const y=window.scrollY;zeig("quiz");try{window.scrollTo(0,y)}catch(e){}}});
+window.addEventListener("resize",malBild);
+
+/* Prüfhilfe: findet überlappende Beschriftungen in allen Lektionen */
+window.pruefe=function(){const cv=document.createElement("canvas");cv.width=VW;cv.height=VH;const c=cv.getContext("2d"),aus=[];
+ LEKTIONEN.forEach(l=>{const els=prep(l.el);for(let s=1;s<=l.st.length;s++){const bx=[];zeichne(c,els,s*D-.01,0,"grn",bx);
+  bx.forEach((a,i)=>{if(a.x<0||a.y<0||a.x+a.w>VW||a.y+a.h>VH)aus.push(l.id+"/"+s+" Rand: "+a.t);
+   for(let j=i+1;j<bx.length;j++){const b=bx[j];if(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)aus.push(l.id+"/"+s+": "+a.t+" × "+b.t)}})}});return aus};
+
+/* ================= Start ================= */
+thema();
+let start="";try{start=location.hash.slice(1)}catch(e){}
+zeig(start);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(malBild).catch(()=>{});
+if(/kompassapps\.de$/.test(location.hostname)){
+ const m=document.createElement("link");m.rel="manifest";m.href="manifest.json";document.head.appendChild(m);
+ const i=document.createElement("link");i.rel="apple-touch-icon";i.href="icon-192.png";document.head.appendChild(i);
+ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
